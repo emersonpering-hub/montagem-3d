@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#22344f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Montagem 3D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Montagem 3D</title>
+<style>
+  :root{
+    --azul:#22344f; --azul2:#2f4a70; --claro:#eef2f7; --borda:#dde3ec; --texto:#1f2a3a;
+    --cinza:#6b7687; --ok:#1d8a55; --topo:calc(52px + env(safe-area-inset-top));
+    --painel:40vh;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;font:15px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--texto);background:var(--claro)}
+  button{font:inherit;color:inherit}
+  .oculto{display:none!important}
+
+  /* barra superior */
+  header{position:fixed;top:0;left:0;right:0;height:var(--topo);padding:env(safe-area-inset-top) 8px 0;background:var(--azul);color:#fff;display:flex;align-items:center;gap:6px;z-index:10}
+  header h1{flex:1;margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ib{background:none;border:0;color:#fff;width:42px;height:42px;border-radius:10px;font-size:20px;cursor:pointer}
+  .ib:active{background:rgba(255,255,255,.15)}
+
+  /* tela inicial */
+  #inicio{position:fixed;inset:var(--topo) 0 0 0;overflow:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+  .vazio{background:#fff;border-radius:16px;padding:22px;text-align:center;border:1px solid var(--borda)}
+  .vazio .ic{font-size:52px}
+  .vazio ol{text-align:left;padding-left:22px;color:var(--cinza);font-size:14px}
+  .projeto{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+  .projeto .ic{width:46px;height:46px;border-radius:12px;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+  .projeto b{display:block}
+  .projeto small{color:var(--cinza)}
+  .projeto .apagar{margin-left:auto;background:none;border:0;font-size:18px;color:#b33;padding:8px;cursor:pointer}
+  .bt{display:block;width:100%;padding:15px;border-radius:12px;border:1px solid var(--borda);background:#fff;font-weight:600;color:var(--azul);cursor:pointer;margin-top:12px;text-align:center}
+  .bt.p{background:var(--azul);color:#fff;border-color:var(--azul)}
+  h2.sec{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--cinza);margin:18px 4px 8px}
+
+  /* visualizador */
+  #visor{position:fixed;inset:var(--topo) 0 0 0}
+  #cena{position:absolute;left:0;right:0;top:0;bottom:var(--painel);background:radial-gradient(circle at 50% 35%,#ffffff 0%,#e4e9f1 100%);touch-action:none}
+  #cena canvas{display:block;width:100%;height:100%}
+  #rotulos{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .balao{position:absolute;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 6px;border-radius:12px;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+  .ferr{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
+  .ferr button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:19px;cursor:pointer}
+  .ferr button.on{background:var(--azul);color:#fff}
+
+  #info{position:absolute;left:10px;right:66px;top:10px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 4px 18px rgba(0,0,0,.18);display:flex;gap:10px;align-items:center}
+  #info .num{width:38px;height:38px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px var(--borda)}
+  #info b{display:block}
+  #info small{color:var(--cinza);display:block;line-height:1.3}
+  #info .x{margin-left:auto;background:none;border:0;font-size:18px;color:var(--cinza);padding:6px;cursor:pointer}
+
+  #painel{position:absolute;left:0;right:0;bottom:0;height:var(--painel);background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.08);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .abas{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:10px 12px 0;background:var(--claro);padding:4px;border-radius:12px;flex:none}
+  .abas button{border:0;background:none;padding:9px 0;border-radius:9px;font-weight:600;font-size:14px;cursor:pointer;color:var(--cinza)}
+  .abas button.ativo{background:#fff;color:var(--azul);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .aba{flex:1;overflow:auto;padding:12px 16px}
+
+  .linha{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--cinza);margin-bottom:4px}
+  input[type=range]{width:100%;accent-color:var(--azul);height:34px}
+  .botoes{display:flex;gap:8px;margin-top:8px}
+  .botoes .bt{margin-top:0}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--claro);padding:4px;border-radius:10px;margin-top:12px}
+  .seg button{border:0;background:none;padding:8px;border-radius:8px;font-size:13px;cursor:pointer}
+  .seg button.ativo{background:#fff;font-weight:700;color:var(--azul);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+  .passo-topo{display:flex;align-items:center;gap:10px}
+  .passo-topo .grande{font-size:20px;font-weight:800;color:var(--azul)}
+  .barra{height:6px;background:var(--claro);border-radius:3px;overflow:hidden;margin:8px 0 10px}
+  .barra i{display:block;height:100%;background:var(--ok);transition:width .3s}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+  .chip{display:flex;align-items:center;gap:6px;background:var(--claro);border-radius:20px;padding:5px 10px 5px 5px;font-size:13px}
+  .chip i{width:22px;height:22px;border-radius:50%;color:#fff;font-style:normal;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .nav{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:6px}
+  .nav .bt{margin:0;padding:13px 6px}
+
+  .peca{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--claro);cursor:pointer}
+  .peca .num{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .peca .txt{flex:1;min-width:0}
+  .peca .txt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .peca .txt small{color:var(--cinza);font-size:12px}
+  .peca.feita .txt b{text-decoration:line-through;color:var(--cinza)}
+  .peca input{width:24px;height:24px;accent-color:var(--ok);flex:none}
+  .resumo{font-size:13px;color:var(--cinza);margin-bottom:6px}
+
+  #toast{position:fixed;left:16px;right:70px;top:calc(var(--topo) + 10px);background:var(--azul);color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;transform:translateY(-20px);opacity:0;transition:all .25s;pointer-events:none;z-index:20}
+  #toast.mostrar{transform:none;opacity:1}
+  #carregando{position:fixed;inset:0;background:rgba(238,242,247,.9);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-weight:600;color:var(--azul);z-index:30}
+  .giro{width:40px;height:40px;border:4px solid #d5deea;border-top-color:var(--azul);border-radius:50%;animation:g .8s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <button class="ib oculto" id="btVoltar" aria-label="Voltar">←</button>
+  <h1 id="titulo">Montagem 3D</h1>
+  <button class="ib" id="btImportarTopo" aria-label="Importar">📂</button>
+</header>
+
+<!-- TELA INICIAL -->
+<section id="inicio">
+  <div id="lista"></div>
+  <button class="bt p" id="btImportar">📂 Abrir arquivo de projeto</button>
+  <input type="file" id="arquivo" accept=".json,application/json" class="oculto">
+</section>
+
+<!-- VISUALIZADOR -->
+<section id="visor" class="oculto">
+  <div id="cena">
+    <div id="rotulos"></div>
+    <div class="ferr">
+      <button id="btNumeros" class="on" title="Números">🔢</button>
+      <button id="btCores" class="on" title="Cores das peças / materiais">🎨</button>
+      <button id="btCentralizar" title="Centralizar">🎯</button>
+    </div>
+    <div id="info" class="oculto">
+      <div class="num" id="infoNum"></div>
+      <div><b id="infoNome"></b><small id="infoDet"></small></div>
+      <button class="x" id="infoFechar">✕</button>
+    </div>
+  </div>
+
+  <div id="painel">
+    <div class="abas">
+      <button data-aba="explodir" class="ativo">💥 Explodir</button>
+      <button data-aba="montagem">🔧 Montagem</button>
+      <button data-aba="pecas">📋 Peças</button>
+    </div>
+
+    <div class="aba" id="aba-explodir">
+      <div class="linha"><span>Montado</span><span id="expV">Explodido</span><span>Explodido</span></div>
+      <input type="range" id="explosao" min="0" max="1000" value="1000">
+      <div class="botoes">
+        <button class="bt" id="btMontar">🧩 Montar</button>
+        <button class="bt p" id="btExplodir">💥 Explodir</button>
+      </div>
+      <p class="resumo" style="margin-top:12px">Gire com 1 dedo, aproxime com 2 dedos. Toque numa peça para ver o nome e as medidas.</p>
+    </div>
+
+    <div class="aba oculto" id="aba-montagem">
+      <div class="passo-topo"><span class="grande" id="passoTit">Passo 1</span><span class="resumo" id="passoDe"></span></div>
+      <div class="barra"><i id="passoBarra"></i></div>
+      <div class="chips" id="passoChips"></div>
+      <div class="nav">
+        <button class="bt" id="btAnt">◀ Voltar</button>
+        <button class="bt" id="btRever">↻ Ver de novo</button>
+        <button class="bt p" id="btProx">Próximo ▶</button>
+      </div>
+    </div>
+
+    <div class="aba oculto" id="aba-pecas">
+      <div class="resumo" id="pecasResumo"></div>
+      <div id="pecasLista"></div>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+<div id="carregando" class="oculto"><div class="giro"></div><span id="carregandoTxt">Carregando…</span></div>
+<script src="app.js"></script>
+</body>
+</html>

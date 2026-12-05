@@ -1,0 +1,16 @@
+{
+  "name": "Montagem 3D",
+  "short_name": "Montagem 3D",
+  "description": "Veja seus móveis do SketchUp em 3D e monte passo a passo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2f7",
+  "theme_color": "#22344f",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
