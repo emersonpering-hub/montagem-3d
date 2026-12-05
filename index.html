@@ -91,6 +91,12 @@
   .peca input{width:24px;height:24px;accent-color:var(--ok);flex:none}
   .resumo{font-size:13px;color:var(--cinza);margin-bottom:6px}
 
+  #ponte{position:fixed;inset:0;background:rgba(20,30,45,.55);z-index:25;display:flex;align-items:flex-end}
+  #ponte .folha{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+  #ponte h3{margin:0 0 6px;font-size:18px}
+  #ponte p{margin:0 0 6px;color:var(--cinza);font-size:14px}
+  #ponte .bt{margin-top:10px}
+  #ponte .link{display:block;text-align:center;margin-top:14px;color:var(--cinza);background:none;border:0;width:100%;padding:8px;cursor:pointer}
   #toast{position:fixed;left:16px;right:70px;top:calc(var(--topo) + 10px);background:var(--azul);color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;transform:translateY(-20px);opacity:0;transition:all .25s;pointer-events:none;z-index:20}
   #toast.mostrar{transform:none;opacity:1}
   #carregando{position:fixed;inset:0;background:rgba(238,242,247,.9);display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;font-weight:600;color:var(--azul);z-index:30}
@@ -163,6 +169,14 @@
   </div>
 </section>
 
+<div id="ponte" class="oculto"><div class="folha">
+  <h3>📲 Levar para a obra</h3>
+  <p>Este app foi aberto pelo Wi-Fi do computador e só funciona perto dele. Guarde o projeto no <b>app instalado</b> para abrir em qualquer lugar, até sem internet.</p>
+  <button class="bt p" id="ponteEnviar">📲 Guardar no app instalado</button>
+  <button class="bt" id="ponteBaixar">⬇️ Baixar arquivo do projeto</button>
+  <p style="margin-top:12px;font-size:12px">iPhone com o app na Tela de Início: use <b>Baixar arquivo</b> e depois, no app, <b>📂 Abrir arquivo de projeto</b>.</p>
+  <button class="link" id="ponteFechar">Agora não</button>
+</div></div>
 <div id="toast"></div>
 <div id="carregando" class="oculto"><div class="giro"></div><span id="carregandoTxt">Carregando…</span></div>
 <script src="app.js"></script>
